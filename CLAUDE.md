@@ -16,6 +16,7 @@ tools/
 ├── encoder-decoder/       # 编解码工具
 ├── graph-viewer/          # 图表可视化工具
 ├── terminal-cli-template-generator/ # Terminal / CLI 单页模板生成器
+├── excalidraw-html/       # Excalidraw HTML 幻灯片工具
 └── CLAUDE.md             # 本文件
 ```
 
@@ -29,6 +30,7 @@ tools/
 | **encoder-decoder** | 编解码工具 | React + Bootstrap | `/encoder-decoder` |
 | **graph-viewer** | 图表可视化工具 | React + Bootstrap + Mermaid + PlantUML + Graphviz + Flowchart | `/graph-viewer` |
 | **terminal-cli-template-generator** | Terminal / CLI 单页模板生成器 | React + TypeScript + Vite + Vitest | `/terminal-cli-template-generator` |
+| **excalidraw-html** | 每页一个 Excalidraw 画板的 HTML 幻灯片制作（多页、放映、导入导出） | React + TypeScript + Vite + Vitest + @excalidraw/excalidraw | `/excalidraw-html` |
 
 ## 统一配色方案
 
@@ -118,12 +120,12 @@ colors: {
 ls -d */
 
 # 批量安装依赖
-for dir in homepage json-diff-viewer json-formatter encoder-decoder graph-viewer terminal-cli-template-generator; do
+for dir in homepage json-diff-viewer json-formatter encoder-decoder graph-viewer terminal-cli-template-generator excalidraw-html; do
   cd $dir && npm install && cd ..
 done
 
 # 批量构建
-for dir in homepage json-diff-viewer json-formatter encoder-decoder graph-viewer terminal-cli-template-generator; do
+for dir in homepage json-diff-viewer json-formatter encoder-decoder graph-viewer terminal-cli-template-generator excalidraw-html; do
   cd $dir && npm run build && cd ..
 done
 ```
@@ -132,7 +134,7 @@ done
 
 ```bash
 # 进入子项目目录
-cd homepage  # 或 json-diff-viewer / json-formatter / encoder-decoder / graph-viewer / terminal-cli-template-generator
+cd homepage  # 或 json-diff-viewer / json-formatter / encoder-decoder / graph-viewer / terminal-cli-template-generator / excalidraw-html
 
 # 安装依赖
 npm install
@@ -146,7 +148,7 @@ npm run build
 # 运行测试
 npm test
 
-# terminal-cli-template-generator 完整检查
+# terminal-cli-template-generator / excalidraw-html 完整检查
 npm run check
 ```
 

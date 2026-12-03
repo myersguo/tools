@@ -1,5 +1,5 @@
 import React from 'react';
-import { GitCompare, FileJson, Binary, Network, TerminalSquare } from 'lucide-react'; // Import icons
+import { GitCompare, FileJson, Binary, Network, TerminalSquare, Presentation } from 'lucide-react'; // Import icons
 import './App.css';
 
 function App() {
@@ -98,6 +98,23 @@ function App() {
  Open Tool
  </a>
  </div>
+
+            {/* Excalidraw Slides Card */}
+            <div className="bg-claude-bg-card border border-claude-border-light rounded-lg shadow-lg p-6 transform hover:scale-105 transition-transform duration-300">
+              <div className="flex items-center mb-4">
+                <Presentation className="w-8 h-8 mr-4 text-claude-accent" />
+                <h2 className="text-2xl font-bold text-claude-text-primary">Excalidraw Slides</h2>
+              </div>
+              <p className="text-claude-text-secondary mb-6">
+                Build HTML slide decks where every page is an Excalidraw whiteboard. Add pages, present in the browser, and import / export decks as a single HTML file.
+              </p>
+              <a
+                href="excalidraw-html/"
+                className="inline-block bg-claude-button hover:opacity-90 text-white font-bold py-2 px-4 rounded-lg transition-opacity duration-300"
+              >
+                Open Tool
+              </a>
+            </div>
 
           </div>
         </main>

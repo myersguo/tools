@@ -63,6 +63,13 @@ jobs:
           npm run check
           cd ..
 
+          # Build excalidraw-html app
+          echo "Building excalidraw-html..."
+          cd excalidraw-html
+          npm install
+          npm run check
+          cd ..
+
       - name: Prepare Publish Directory
         run: |
           # Clean and create the publish directory
@@ -86,6 +93,9 @@ jobs:
 
           # Move terminal-cli-template-generator build into its subdirectory
           mv terminal-cli-template-generator/dist publish/terminal-cli-template-generator
+
+          # Move excalidraw-html build into its subdirectory
+          mv excalidraw-html/dist publish/excalidraw-html
 
       - name: Deploy
         uses: peaceiris/actions-gh-pages@v3
