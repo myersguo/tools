@@ -12,9 +12,11 @@ import {
   insertSlide,
   loadDeckFromStorage,
   moveSlide,
+  parseDeck,
   saveDeckToStorage,
   updateSlide,
 } from './core/deck'
+import exampleDeckRaw from './core/exampleDeck.json'
 import { buildDeckHtml } from './core/exportHtml'
 import { deckToPdfBlob } from './core/exportPdf'
 import { deckToSvgs, slideToSvg } from './core/exportSvg'
@@ -205,6 +207,20 @@ export default function App() {
     setCurrentId(d.slides[0].id)
   }
 
+  const loadExampleSlide = () => {
+    const hasContent = deck.slides.some((s) => s.elements.some((e) => !e.isDeleted))
+    if (
+      hasContent &&
+      !window.confirm('Load the example deck (“The AI-Native SDLC Playbook”)? This will replace the current deck.')
+    ) {
+      return
+    }
+    const example = parseDeck(JSON.stringify(exampleDeckRaw))
+    setDeck(example)
+    setCurrentId(example.slides[0].id)
+    notify(`Loaded example deck (${example.slides.length} slides)`)
+  }
+
   const noteValue = current?.notes ?? ''
   const slideCountLabel = useMemo(() => `${currentIndex + 1} / ${deck.slides.length}`, [currentIndex, deck.slides.length])
 
@@ -236,6 +252,9 @@ export default function App() {
           </select>
         </label>
         <div className="spacer" />
+        <button type="button" className="btn" onClick={loadExampleSlide} title="Load the AI-Native SDLC Playbook example deck">
+          Load Example
+        </button>
         <button type="button" className="btn" onClick={newDeck}>
           New
         </button>
