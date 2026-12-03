@@ -16,8 +16,10 @@ import {
   updateSlide,
 } from './core/deck'
 import { buildDeckHtml } from './core/exportHtml'
+import { deckToPdfBlob } from './core/exportPdf'
 import { deckToSvgs, slideToSvg } from './core/exportSvg'
 import { download, exportDeckJson, importDeckFromFile, safeFilename, slideToExcalidrawFile } from './core/files'
+import { isEditableTarget, slideDeltaFromKey } from './core/navigation'
 import { ASPECTS, type AspectKey, type Deck, type Slide } from './core/types'
 
 type Toast = { kind: 'info' | 'error'; text: string } | null
@@ -59,6 +61,32 @@ export default function App() {
     window.addEventListener('click', close)
     return () => window.removeEventListener('click', close)
   }, [menuOpen])
+
+  // Keyboard slide navigation: bare arrows inside sidebar, Alt+Arrows / PageUp / PageDown globally.
+  useEffect(() => {
+    if (previewHtml || pendingImport) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target
+      const inSlideList = target instanceof HTMLElement && target.closest('.slide-list') !== null
+      const delta = slideDeltaFromKey({
+        key: e.key,
+        altKey: e.altKey,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        shiftKey: e.shiftKey,
+        inSlideList,
+        isEditable: isEditableTarget(target),
+      })
+      if (delta === 0) return
+      const nextIndex = Math.max(0, Math.min(deck.slides.length - 1, currentIndex + delta))
+      if (nextIndex !== currentIndex) {
+        e.preventDefault()
+        setCurrentId(deck.slides[nextIndex].id)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [deck.slides, currentIndex, previewHtml, pendingImport])
 
   /* ---------- slide operations ---------- */
 
@@ -112,6 +140,15 @@ export default function App() {
       const html = buildDeckHtml(deck, svgs, { embedData })
       download(`${safeFilename(deck.title)}.html`, html, 'text/html')
       notify(`Exported ${deck.slides.length} slide(s) as HTML`)
+    })
+
+  const exportPdf = () =>
+    withBusy('Exporting PDF', async () => {
+      const blob = await deckToPdfBlob(deck, {
+        onProgress: (cur, total) => setBusy(`Exporting PDF (${cur} / ${total})`),
+      })
+      download(`${safeFilename(deck.title)}.pdf`, blob, 'application/pdf')
+      notify(`Exported ${deck.slides.length} slide(s) as PDF`)
     })
 
   const exportJson = () => {
@@ -233,6 +270,18 @@ export default function App() {
                 <input type="checkbox" checked={embedData} onChange={(e) => setEmbedData(e.target.checked)} />
                 Embed editable data (re-importable)
               </label>
+              <hr />
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false)
+                  exportPdf()
+                }}
+              >
+                <b>PDF document (.pdf)</b>
+                <small>Direct download, 2× high-res per slide</small>
+              </button>
               <hr />
               <button
                 type="button"

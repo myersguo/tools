@@ -48,9 +48,22 @@ interface Props {
 export default function SlideList({ deck, currentId, onSelect, onAdd, onDuplicate, onDelete, onMove }: Props) {
   const [dragFrom, setDragFrom] = useState<number | null>(null)
   const [dragOver, setDragOver] = useState<number | null>(null)
+  const asideRef = useRef<HTMLElement>(null)
+
+  // Keep the active slide visible and preserve sidebar focus during keyboard navigation.
+  useEffect(() => {
+    const aside = asideRef.current
+    if (!aside) return
+    const activeBtn = aside.querySelector<HTMLButtonElement>('.slide-item.active .slide-select')
+    if (!activeBtn) return
+    activeBtn.scrollIntoView({ block: 'nearest' })
+    if (aside.contains(document.activeElement) && document.activeElement !== activeBtn) {
+      activeBtn.focus({ preventScroll: true })
+    }
+  }, [currentId])
 
   return (
-    <aside className="slide-list" aria-label="Slides">
+    <aside className="slide-list" aria-label="Slides" ref={asideRef}>
       <ol>
         {deck.slides.map((slide, i) => (
           <li

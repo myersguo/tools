@@ -3,3 +3,5 @@ dist/
 *.tsbuildinfo
 .DS_Store
 public/excalidraw-assets/
+__pycache__/
+*.pyc

@@ -9,11 +9,19 @@ Build **HTML slide decks** with [Excalidraw](https://excalidraw.com): every slid
 - **Present**: `▶ Present` previews the deck using exactly the exported HTML
 - **Export**
   - **HTML slideshow**: one file, no external dependencies (vector SVG with embedded fonts), optionally with editable data embedded
+  - **PDF document** `.pdf`: direct download with 2× high-resolution rasterization per slide
   - **Project file** `.slides.json`: full backup
   - Current slide as **SVG** or **.excalidraw**
 - **Import**: project `.json`, an exported `.html` (with editable data embedded), or a plain `.excalidraw` file (becomes one slide). Choose to replace the deck or append to the end
 - **Speaker notes**: write notes per slide; press `N` while presenting to show them
 - **Autosave** to the browser's localStorage
+
+## Editor shortcuts
+
+| Key | Action |
+|-----|--------|
+| `↑` `↓` `←` `→` (when slide sidebar is focused) | Previous / next slide |
+| `Alt + ↑/↓/←/→` or `PageUp` / `PageDown` | Previous / next slide from anywhere in the editor |
 
 ## Presenting shortcuts (also work in the exported HTML)
 
@@ -56,6 +64,26 @@ src/
     ├── exportHtml.ts        # build standalone slideshow HTML / recover data from it
     └── files.ts             # downloads and file import
 ```
+
+## Agent Skill (`skill/excalidraw-slides/`)
+
+This project bundles an Agent Skill that teaches AI agents (Claude, Claude Code, Antigravity, etc.) how to generate polished, validated `.slides.json` decks directly importable into Excalidraw Slides:
+
+```
+skill/excalidraw-slides/
+├── SKILL.md                     # Workflow, trigger description, and guardrails
+├── scripts/
+│   ├── deck_builder.py          # Reusable Python SlideBuilder / DeckBuilder helper
+│   ├── export_html.py           # Render .slides.json into standalone CDN Present HTML
+│   └── validate_deck.py         # Schema, page-bounds, and text-overflow validator
+└── references/
+    ├── schema.md                # .slides.json format, aspect sizes, fontFamily IDs
+    └── design-system.md         # Curated palette, double-underline motif, 16:9 grids
+```
+
+To install:
+- **Claude.ai**: Zip `skill/excalidraw-slides/` and upload under *Settings → Capabilities → Skills*.
+- **Claude Code / local agents**: Copy or symlink `skill/excalidraw-slides/` into your skills directory (e.g. `~/.claude/skills/` or `~/.agents/skills/`).
 
 ## Project file format
 
