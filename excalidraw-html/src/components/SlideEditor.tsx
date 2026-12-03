@@ -150,7 +150,7 @@ export default function SlideEditor({ slide, deck, onCommit }: Props) {
           excalidrawAPI={(api) => {
             apiRef.current = api
           }}
-          langCode="zh-CN"
+          langCode="en"
           UIOptions={{ canvasActions: { loadScene: false, saveToActiveFile: false, toggleTheme: false } }}
         >
           <MainMenu>
@@ -168,8 +168,8 @@ export default function SlideEditor({ slide, deck, onCommit }: Props) {
           </span>
         </div>
       )}
-      <button type="button" className="fit-btn" onClick={fit} title="将视图适应到幻灯片页面">
-        适应页面
+      <button type="button" className="fit-btn" onClick={fit} title="Fit the view to the slide page">
+        Fit page
       </button>
     </div>
   )

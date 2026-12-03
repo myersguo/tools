@@ -69,21 +69,21 @@ describe('slideSignature', () => {
 
 describe('serialize / parse', () => {
   it('round-trips a deck and drops deleted elements and unused files', () => {
-    let deck = createDeck('我的演示')
+    let deck = createDeck('My Deck')
     deck = updateSlide(deck, deck.slides[0].id, {
       elements: [el('a'), el('b', { isDeleted: true }), el('img', { type: 'image', fileId: 'f1' })],
       files: { f1: { id: 'f1' } as never, f2: { id: 'f2' } as never },
-      notes: '备注',
+      notes: 'speaker notes',
       background: '#fffbe6',
     })
     deck = { ...deck, aspect: '4:3' }
     const back = parseDeck(serializeDeck(deck))
-    expect(back.title).toBe('我的演示')
+    expect(back.title).toBe('My Deck')
     expect(back.aspect).toBe('4:3')
     const s = back.slides[0]
     expect(s.elements.map((e) => e.id)).toEqual(['a', 'img'])
     expect(Object.keys(s.files)).toEqual(['f1'])
-    expect(s.notes).toBe('备注')
+    expect(s.notes).toBe('speaker notes')
     expect(s.background).toBe('#fffbe6')
   })
 

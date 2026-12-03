@@ -53,7 +53,7 @@ export function buildDeckHtml(deck: Deck, svgs: string[], opts: BuildHtmlOptions
     : ''
 
   return `<!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -68,14 +68,14 @@ ${sections}
 <div class="notes-panel" id="notes" hidden></div>
 <div class="progress"><i id="bar"></i></div>
 <nav class="controls" id="controls">
-  <button type="button" data-act="prev" title="上一页 (←)">‹</button>
+  <button type="button" data-act="prev" title="Previous (←)">‹</button>
   <span id="counter">1 / ${deck.slides.length}</span>
-  <button type="button" data-act="next" title="下一页 (→)">›</button>
+  <button type="button" data-act="next" title="Next (→)">›</button>
   <i class="sep"></i>
-  <button type="button" data-act="overview" title="总览 (G)">▦</button>
-  <button type="button" data-act="notes" title="备注 (N)">✎</button>
-  <button type="button" data-act="fullscreen" title="全屏 (F)">⛶</button>
-  <button type="button" data-act="print" title="打印 / 导出 PDF (P)">⎙</button>
+  <button type="button" data-act="overview" title="Overview (G)">▦</button>
+  <button type="button" data-act="notes" title="Notes (N)">✎</button>
+  <button type="button" data-act="fullscreen" title="Fullscreen (F)">⛶</button>
+  <button type="button" data-act="print" title="Print / save as PDF (P)">⎙</button>
 </nav>
 ${data}
 <script>${VIEWER_JS}</script>
@@ -137,7 +137,7 @@ const VIEWER_JS = `
     counter.textContent=(cur+1)+' / '+n;
     bar.style.width=(n>1?cur/(n-1)*100:100)+'%';
     var a=slides[cur].querySelector('.notes');
-    notes.textContent=a?a.textContent:'(本页无备注)';
+    notes.textContent=a?a.textContent:'(No notes for this slide)';
     if(!silent&&!embedded)try{history.replaceState(null,'','#'+(cur+1))}catch(e){}
   }
   function next(){show(cur+1)} function prev(){show(cur-1)}

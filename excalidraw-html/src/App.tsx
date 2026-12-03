@@ -44,13 +44,13 @@ export default function App() {
   // Autosave (debounced).
   useEffect(() => {
     const t = window.setTimeout(() => {
-      if (!saveDeckToStorage(deck)) notify('自动保存失败（可能是图片过大），请手动导出项目文件备份', 'error')
+      if (!saveDeckToStorage(deck)) notify('Autosave failed (images may be too large). Export the project file to back up your work.', 'error')
     }, 800)
     return () => window.clearTimeout(t)
   }, [deck, notify])
 
   useEffect(() => {
-    document.title = `${deck.title || '未命名'} · Excalidraw Slides`
+    document.title = `${deck.title || 'Untitled'} · Excalidraw Slides`
   }, [deck.title])
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function App() {
   const removeSlide = (index: number) => {
     const target = deck.slides[index]
     const hasContent = target.elements.some((e) => !e.isDeleted)
-    if (hasContent && !window.confirm(`删除第 ${index + 1} 页？此操作不可撤销。`)) return
+    if (hasContent && !window.confirm(`Delete slide ${index + 1}? This cannot be undone.`)) return
     const next = deleteSlide(deck, index)
     setDeck(next)
     if (target.id === currentId) setCurrentId(next.slides[Math.min(index, next.slides.length - 1)].id)
@@ -100,27 +100,27 @@ export default function App() {
       await fn()
     } catch (err) {
       console.error(err)
-      notify(`${label}失败：${err instanceof Error ? err.message : String(err)}`, 'error')
+      notify(`${label} failed: ${err instanceof Error ? err.message : String(err)}`, 'error')
     } finally {
       setBusy(null)
     }
   }
 
   const exportHtml = () =>
-    withBusy('导出 HTML', async () => {
+    withBusy('Exporting HTML', async () => {
       const svgs = await deckToSvgs(deck)
       const html = buildDeckHtml(deck, svgs, { embedData })
       download(`${safeFilename(deck.title)}.html`, html, 'text/html')
-      notify(`已导出 ${deck.slides.length} 页 HTML 幻灯片`)
+      notify(`Exported ${deck.slides.length} slide(s) as HTML`)
     })
 
   const exportJson = () => {
     download(`${safeFilename(deck.title)}.slides.json`, exportDeckJson(deck), 'application/json')
-    notify('已导出项目文件')
+    notify('Exported project file')
   }
 
   const exportSvg = () =>
-    withBusy('导出 SVG', async () => {
+    withBusy('Exporting SVG', async () => {
       const svg = await slideToSvg(current, deck)
       download(`${safeFilename(deck.title)}-${currentIndex + 1}.svg`, svg, 'image/svg+xml')
     })
@@ -130,7 +130,7 @@ export default function App() {
   }
 
   const startPreview = () =>
-    withBusy('生成预览', async () => {
+    withBusy('Preparing slideshow', async () => {
       const svgs = await deckToSvgs(deck)
       setPreviewHtml(buildDeckHtml(deck, svgs, { embedData: false, startIndex: currentIndex, embedded: true }))
     })
@@ -142,7 +142,7 @@ export default function App() {
       const incoming = await importDeckFromFile(file)
       setPendingImport(incoming)
     } catch (err) {
-      notify(err instanceof ImportError ? err.message : `导入失败：${String(err)}`, 'error')
+      notify(err instanceof ImportError ? err.message : `Import failed: ${String(err)}`, 'error')
     }
   }
 
@@ -151,18 +151,18 @@ export default function App() {
     if (mode === 'replace') {
       setDeck(pendingImport)
       setCurrentId(pendingImport.slides[0].id)
-      notify(`已导入 ${pendingImport.slides.length} 页（替换）`)
+      notify(`Imported ${pendingImport.slides.length} slide(s) (replaced deck)`)
     } else {
       const merged = appendDeck(deck, pendingImport)
       setDeck(merged)
       setCurrentId(merged.slides[deck.slides.length].id)
-      notify(`已追加 ${pendingImport.slides.length} 页`)
+      notify(`Appended ${pendingImport.slides.length} slide(s)`)
     }
     setPendingImport(null)
   }
 
   const newDeck = () => {
-    if (!window.confirm('新建演示文稿将清空当前内容（建议先导出备份）。继续？')) return
+    if (!window.confirm('A new deck will discard the current one (export a backup first). Continue?')) return
     const d = createDeck()
     setDeck(d)
     setCurrentId(d.slides[0].id)
@@ -182,11 +182,11 @@ export default function App() {
           className="title-input"
           value={deck.title}
           onChange={(e) => setDeck((d) => ({ ...d, title: e.target.value }))}
-          placeholder="演示文稿标题"
-          aria-label="演示文稿标题"
+          placeholder="Deck title"
+          aria-label="Deck title"
         />
         <label className="aspect">
-          比例
+          Aspect
           <select
             value={deck.aspect}
             onChange={(e) => setDeck((d) => ({ ...d, aspect: e.target.value as AspectKey }))}
@@ -200,10 +200,10 @@ export default function App() {
         </label>
         <div className="spacer" />
         <button type="button" className="btn" onClick={newDeck}>
-          新建
+          New
         </button>
         <button type="button" className="btn" onClick={() => fileInput.current?.click()}>
-          导入
+          Import
         </button>
         <input
           ref={fileInput}
@@ -214,7 +214,7 @@ export default function App() {
         />
         <div className="menu-host" onClick={(e) => e.stopPropagation()}>
           <button type="button" className="btn" onClick={() => setMenuOpen((v) => !v)} aria-haspopup="menu" aria-expanded={menuOpen}>
-            导出 ▾
+            Export ▾
           </button>
           {menuOpen && (
             <div className="menu" role="menu">
@@ -226,12 +226,12 @@ export default function App() {
                   exportHtml()
                 }}
               >
-                <b>HTML 幻灯片</b>
-                <small>独立单文件，浏览器直接放映</small>
+                <b>HTML slideshow</b>
+                <small>Standalone single file, plays in any browser</small>
               </button>
               <label className="menu-check">
                 <input type="checkbox" checked={embedData} onChange={(e) => setEmbedData(e.target.checked)} />
-                嵌入可编辑数据（可再次导入）
+                Embed editable data (re-importable)
               </label>
               <hr />
               <button
@@ -242,8 +242,8 @@ export default function App() {
                   exportJson()
                 }}
               >
-                <b>项目文件 (.slides.json)</b>
-                <small>完整保存，可导入继续编辑</small>
+                <b>Project file (.slides.json)</b>
+                <small>Full backup, import to keep editing</small>
               </button>
               <button
                 type="button"
@@ -253,7 +253,7 @@ export default function App() {
                   exportSvg()
                 }}
               >
-                <b>当前页 SVG</b>
+                <b>Current slide as SVG</b>
               </button>
               <button
                 type="button"
@@ -263,13 +263,13 @@ export default function App() {
                   exportExcalidraw()
                 }}
               >
-                <b>当前页 .excalidraw</b>
+                <b>Current slide as .excalidraw</b>
               </button>
             </div>
           )}
         </div>
         <button type="button" className="btn primary" onClick={startPreview} disabled={!!busy}>
-          ▶ 放映
+          ▶ Present
         </button>
       </header>
 
@@ -286,10 +286,10 @@ export default function App() {
         <main className="stage">
           <SlideEditor key={current.id} slide={current} deck={deck} onCommit={handleCommit} />
           <div className="notes-bar">
-            <span className="notes-label">第 {slideCountLabel} 页 · 备注</span>
+            <span className="notes-label">Slide {slideCountLabel} · Notes</span>
             <textarea
               value={noteValue}
-              placeholder="本页演讲备注（放映时按 N 显示）"
+              placeholder="Speaker notes for this slide (press N while presenting)"
               rows={2}
               onChange={(e) => setDeck((d) => updateSlide(d, current.id, { notes: e.target.value }))}
             />
@@ -297,23 +297,23 @@ export default function App() {
         </main>
       </div>
 
-      {busy && <div className="busy">{busy}中…</div>}
+      {busy && <div className="busy">{busy}…</div>}
       {toast && <div className={`toast ${toast.kind}`}>{toast.text}</div>}
 
       {pendingImport && (
         <div className="modal-backdrop" onClick={() => setPendingImport(null)}>
-          <div className="modal" role="dialog" aria-label="导入" onClick={(e) => e.stopPropagation()}>
-            <h3>导入 {pendingImport.slides.length} 页幻灯片</h3>
-            <p>《{pendingImport.title}》— 请选择导入方式：</p>
+          <div className="modal" role="dialog" aria-label="Import" onClick={(e) => e.stopPropagation()}>
+            <h3>Import {pendingImport.slides.length} slide(s)</h3>
+            <p>“{pendingImport.title}” — choose how to import:</p>
             <div className="modal-actions">
               <button type="button" className="btn" onClick={() => setPendingImport(null)}>
-                取消
+                Cancel
               </button>
               <button type="button" className="btn" onClick={() => applyImport('append')}>
-                追加到末尾
+                Append to end
               </button>
               <button type="button" className="btn primary" onClick={() => applyImport('replace')}>
-                替换当前文稿
+                Replace current deck
               </button>
             </div>
           </div>

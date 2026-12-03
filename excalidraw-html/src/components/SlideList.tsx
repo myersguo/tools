@@ -50,7 +50,7 @@ export default function SlideList({ deck, currentId, onSelect, onAdd, onDuplicat
   const [dragOver, setDragOver] = useState<number | null>(null)
 
   return (
-    <aside className="slide-list" aria-label="幻灯片列表">
+    <aside className="slide-list" aria-label="Slides">
       <ol>
         {deck.slides.map((slide, i) => (
           <li
@@ -81,21 +81,21 @@ export default function SlideList({ deck, currentId, onSelect, onAdd, onDuplicat
               setDragOver(null)
             }}
           >
-            <button type="button" className="slide-select" onClick={() => onSelect(slide.id)} aria-label={`第 ${i + 1} 页`}>
+            <button type="button" className="slide-select" onClick={() => onSelect(slide.id)} aria-label={`Slide ${i + 1}`}>
               <span className="slide-no">{i + 1}</span>
               <Thumb slide={slide} deck={deck} />
             </button>
             <div className="slide-actions">
-              <button type="button" title="上移" disabled={i === 0} onClick={() => onMove(i, i - 1)}>
+              <button type="button" title="Move up" disabled={i === 0} onClick={() => onMove(i, i - 1)}>
                 ↑
               </button>
-              <button type="button" title="下移" disabled={i === deck.slides.length - 1} onClick={() => onMove(i, i + 1)}>
+              <button type="button" title="Move down" disabled={i === deck.slides.length - 1} onClick={() => onMove(i, i + 1)}>
                 ↓
               </button>
-              <button type="button" title="复制本页" onClick={() => onDuplicate(i)}>
+              <button type="button" title="Duplicate slide" onClick={() => onDuplicate(i)}>
                 ⧉
               </button>
-              <button type="button" title="删除本页" className="danger" onClick={() => onDelete(i)}>
+              <button type="button" title="Delete slide" className="danger" onClick={() => onDelete(i)}>
                 ✕
               </button>
             </div>
@@ -107,7 +107,7 @@ export default function SlideList({ deck, currentId, onSelect, onAdd, onDuplicat
         className="add-slide"
         onClick={() => onAdd(deck.slides.findIndex((s) => s.id === currentId))}
       >
-        ＋ 新增一页
+        + Add slide
       </button>
     </aside>
   )

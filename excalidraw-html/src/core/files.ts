@@ -22,12 +22,12 @@ export function safeFilename(title: string, fallback = 'slides'): string {
 /** Read a user-selected file into a Deck, whatever the supported format. */
 export async function importDeckFromFile(file: File): Promise<Deck> {
   const text = await file.text()
-  const baseName = file.name.replace(/\.[^.]+$/, '') || '导入的演示文稿'
+  const baseName = file.name.replace(/\.[^.]+$/, '') || 'Imported deck'
   const looksHtml = /\.html?$/i.test(file.name) || /^\s*<!doctype html|^\s*<html/i.test(text)
 
   if (looksHtml) {
     const json = extractDeckJsonFromHtml(text)
-    if (!json) throw new ImportError('该 HTML 文件不包含可编辑数据（导出时需勾选“嵌入可编辑数据”）')
+    if (!json) throw new ImportError('This HTML file has no editable data (enable "Embed editable data" when exporting)')
     return parseDeck(json, baseName)
   }
   return parseDeck(text, baseName)

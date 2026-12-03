@@ -25,7 +25,7 @@ export function createSlide(partial: Partial<Slide> = {}): Slide {
   }
 }
 
-export function createDeck(title = '未命名演示文稿'): Deck {
+export function createDeck(title = 'Untitled deck'): Deck {
   return { version: 1, title, aspect: '16:9', slides: [createSlide()] }
 }
 
@@ -123,7 +123,7 @@ function isObj(v: unknown): v is Record<string, unknown> {
 }
 
 function normalizeSlide(raw: unknown): Slide {
-  if (!isObj(raw)) throw new ImportError('幻灯片数据格式错误')
+  if (!isObj(raw)) throw new ImportError('Invalid slide data')
   const elements = Array.isArray(raw.elements) ? (raw.elements as SceneElement[]) : []
   const files = isObj(raw.files) ? (raw.files as Slide['files']) : {}
   const view = isObj(raw.view) ? (raw.view as unknown as SlideView) : undefined
@@ -143,18 +143,18 @@ function normalizeSlide(raw: unknown): Slide {
  *  - a plain `.excalidraw` scene (becomes a one-slide deck),
  *  - any JSON object that has an `elements` array.
  */
-export function parseDeck(text: string, fallbackTitle = '导入的演示文稿'): Deck {
+export function parseDeck(text: string, fallbackTitle = 'Imported deck'): Deck {
   let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
-    throw new ImportError('不是有效的 JSON 文件')
+    throw new ImportError('Not a valid JSON file')
   }
-  if (!isObj(data)) throw new ImportError('无法识别的文件格式')
+  if (!isObj(data)) throw new ImportError('Unrecognized file format')
 
   if (data.type === DECK_FORMAT || Array.isArray(data.slides)) {
     if (!Array.isArray(data.slides) || data.slides.length === 0) {
-      throw new ImportError('文件中没有幻灯片')
+      throw new ImportError('The file contains no slides')
     }
     const aspect = (typeof data.aspect === 'string' && data.aspect in ASPECTS ? data.aspect : '16:9') as AspectKey
     return {
@@ -176,7 +176,7 @@ export function parseDeck(text: string, fallbackTitle = '导入的演示文稿')
     return { version: 1, title: fallbackTitle, aspect: '16:9', slides: [slide] }
   }
 
-  throw new ImportError('无法识别的文件格式：既不是演示文稿也不是 .excalidraw 文件')
+  throw new ImportError('Unrecognized file format: neither a slide deck nor an .excalidraw file')
 }
 
 /** Re-id slides so merged decks never collide on slide ids. */

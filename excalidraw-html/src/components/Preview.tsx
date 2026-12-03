@@ -20,16 +20,16 @@ export default function Preview({ html, onClose }: Props) {
   }, [onClose])
 
   return (
-    <div className="preview" role="dialog" aria-label="放映预览">
+    <div className="preview" role="dialog" aria-label="Slideshow">
       <iframe
         ref={frame}
-        title="放映预览"
+        title="Slideshow"
         srcDoc={html}
         allow="fullscreen"
         onLoad={() => frame.current?.contentWindow?.focus()}
       />
-      <button type="button" className="preview-close" onClick={() => onClose()} title="退出放映 (Esc)">
-        ✕ 退出放映
+      <button type="button" className="preview-close" onClick={() => onClose()} title="Exit slideshow (Esc)">
+        ✕ Exit slideshow
       </button>
     </div>
   )

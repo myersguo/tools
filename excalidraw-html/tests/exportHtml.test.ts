@@ -27,7 +27,7 @@ describe('buildDeckHtml', () => {
   })
 
   it('round-trips the editable deck through the HTML data script', () => {
-    let deck = createDeck('往返')
+    let deck = createDeck('Roundtrip')
     deck = updateSlide(deck, deck.slides[0].id, {
       elements: [{ id: 'e1', type: 'text', version: 1, text: '</script><script>alert(1)</script> & "q"' }],
       notes: 'n\u2028m',
@@ -39,7 +39,7 @@ describe('buildDeckHtml', () => {
     const json = extractDeckJsonFromHtml(html)
     expect(json).toBeTruthy()
     const back = parseDeck(json!)
-    expect(back.title).toBe('往返')
+    expect(back.title).toBe('Roundtrip')
     expect(back.slides[0].elements[0].text).toBe('</script><script>alert(1)</script> & "q"')
     expect(back.slides[0].notes).toBe('n\u2028m')
   })
